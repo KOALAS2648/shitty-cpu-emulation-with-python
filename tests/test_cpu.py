@@ -80,7 +80,16 @@ class CPUTests(unittest.TestCase):
         self.assertEqual(self.cpu.memory[5], 0)
         self.assertEqual(self.cpu.PC, 0)
         self.assertFalse(self.cpu.jump_flag)
+    def test_that_the_stack_operations_work_properly_except_peek(self): #1C - 1E
+        self.cpu["r1", 10]
+        self.cpu["r2", 3]
+        self.cpu.manipulate("0x1C", "r1")
+        self.cpu.manipulate("0x1C", "r2")
+        
+        self.assertEqual(self.cpu.stack, [3, 10])
 
-
+        self.cpu.manipulate("0x1D")
+        self.assertEqual(self.cpu["eax"], 10)
+        self.assertEqual(self.cpu.stack, [3])
 if __name__ == "__main__":
     unittest.main()
