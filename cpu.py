@@ -8,6 +8,7 @@ class CPU:
         self.jump_flag = False
         self.PC = 0
         self.tools = Utils()
+        self.stack = []
     def reset(self):
         self.memory = memory.Mem()
         self.PC = 0
@@ -17,15 +18,18 @@ class CPU:
 
     def manipulate(self, *args):
         instruction = args[0]
-        p1 = args[1]
+        p1 = args[1] if len(args) > 1 else None
         p2 = args[2] if len(args) > 2 else None
         self.tem = 0
-        p1fh = self.tools.from_hex(p1) if type(p1) == str else p1
-        if type(p2) is str:
+        if type(p1) is str and p1 not in self.registers:
+            p1fh = self.tools.from_hex(p1) 
+        else:
+            p1fh = None if p1 == None else -1
+        if type(p2) is str and p2 not in self.registers:
             p2fh = self.tools.from_hex(p2) 
         else:
             p2fh = None if p2 == None else -1
-        p1mem = self.memory[p1fh]
+        p1mem = self.memory[p1fh]  if p1 is not None else -1
         p2mem = self.memory[p2fh] if p2 is not None else -1
         match instruction:
             case "0x01": # they can only be instructions anyway
@@ -144,6 +148,16 @@ class CPU:
                 else:
                     self.registers["eax"] =  p1mem
                 self.registers["eax"] = ~self.registers["eax"]
+            case "0x1C": # push onto the stack
+                if p1 in self.registers:
+                    self.stack.insert(0, self.registers[p1])
+                else:
+                    self.stack.insert(0,p1) # push, pop, peek
+            case "0x1D": # pop from the stack
+                if self.stack: 
+                    self.registers["eax"] = self.stack.pop()
+            case "0x1E": # peek at the stack
+                print(self.stack[0])
             case "0x30": # jump to x
                 if self.jump_flag:
                     self.PC = p1
@@ -152,7 +166,7 @@ class CPU:
                     self.registers['eax'] = self.registers[p1]
                 else:
                     self.registers['eax'] =  p1mem
-
+            
             case "0xEA":
                 print("empty instruction")
             case _:
