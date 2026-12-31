@@ -9,13 +9,14 @@ class CPU:
         self.PC = 0
         self.tools = Utils()
         self.stack = []
+        self.program_halted = False
     def reset(self):
         self.memory = memory.Mem()
         self.PC = 0
         self.jump_flag = False
         for i in self.registers:
             self.registers[i] =0
-
+        self.program_halted = False
     def manipulate(self, *args):
         instruction = args[0]
         p1 = args[1] if len(args) > 1 else None
@@ -166,12 +167,24 @@ class CPU:
                     self.registers['eax'] = self.registers[p1]
                 else:
                     self.registers['eax'] =  p1mem
-            
+            case "0x99":
+                print(self.registers[p1])
             case "0xEA":
                 print("empty instruction")
+            case "0x00":
+                self.PC = 999
             case _:
                 print("not implemented")
-    
+    def run(self, source_code:list):
+        while self.PC < len(source_code) and not self.program_halted:
+
+            current_line = source_code[self.PC]
+            if len(current_line) == 1:
+                self.manipulate(current_line[0])
+            elif len(current_line) == 2:
+                self.manipulate(current_line[0], current_line[1])
+            elif len(current_line) == 3:
+                self.manipulate(current_line[0], current_line[1], current_line[2])
     def __getitem__(self, a):
         if type(a) is tuple:
             self.registers[a[0]] = a[1]
@@ -181,3 +194,4 @@ class CPU:
             return a
     def __repr__(self) -> str:
         return f"""r1:        {self.registers['r1']}\nr2:        {self.registers['r2']}\nacculator :{self.registers['eax']}"""
+
