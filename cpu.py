@@ -20,8 +20,11 @@ class CPU:
         p1 = args[1]
         p2 = args[2] if len(args) > 2 else None
         self.tem = 0
-        p1fh = self.tools.from_hex(p1)
-        p2fh = self.tools.from_hex(p2) if p2 is not None else -1
+        p1fh = self.tools.from_hex(p1) if type(p1) == str else p1
+        if type(p2) is str:
+            p2fh = self.tools.from_hex(p2) 
+        else:
+            p2fh = None if p2 == None else -1
         p1mem = self.memory[p1fh]
         p2mem = self.memory[p2fh] if p2 is not None else -1
         match instruction:
